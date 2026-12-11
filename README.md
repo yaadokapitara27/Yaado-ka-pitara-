@@ -1,1 +1,0 @@
-# Yaado-ka-pitara-
