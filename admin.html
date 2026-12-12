@@ -31,7 +31,7 @@ if(!window.supabase || typeof window.supabase.createClient !== "function"){
   });
   throw new Error("Supabase JS library failed to load");
 }
-const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const sb=window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 function note(id,t){$(id).hidden=false;$(id).textContent=t}
 async function refresh(){const {data,error}=await sb.from("products").select("*").order("created_at",{ascending:false});if(error){$("products").textContent=error.message;return}$("products").innerHTML=data.map(p=>`<div class="product"><div><b>${esc(p.name)}</b><br><small>₹${p.discount_price||p.regular_price||p.price||0} · ${p.published?"Published":"Hidden"} · ${p.available?"Available":"Unavailable"}</small></div><div><button data-edit="${p.id}">Edit</button><button class="danger" data-delete="${p.id}">Delete</button></div></div>`).join("")||"No products yet.";document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>edit(b.dataset.edit));document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>removeProduct(b.dataset.delete))}
