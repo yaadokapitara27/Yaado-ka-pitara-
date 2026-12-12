@@ -28,8 +28,32 @@
     left:17px;
     right:17px;
     bottom:17px;
+  }}
+.collection.has-custom-image .number,
+.collection.has-custom-image span:last-child{
+  color:#fff;
+}
+
+/* ADD THE NEW CSS HERE */
+
+.collection::after{
+  content:"↗";
+  position:absolute;
+  right:22px;
+  bottom:22px;
+  font-size:18px;
+  z-index:2;
+}
+
+@media(max-width:650px){
+  .collection::after{
+    right:17px;
+    bottom:17px;
   }
- }</style>
+}
+
+</style>
+</style>
 </head>
 <body>
 <div class="announcement">Handmade with love · Personalised for your memories · India-wide enquiries</div>
