@@ -49,7 +49,36 @@ $("siteForm").onsubmit=async e=>{e.preventDefault();let settings={};settingKeys.
 $("loadSettings").onclick=loadSettings;
 
 async function check(){const {data:{session}}=await sb.auth.getSession();$("login").classList.toggle("hidden",!!session);$("dashboard").classList.toggle("hidden",!session);if(session){refresh();loadSettings()}}
-$("signIn").onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)note("loginMsg",error.message);else check()};
+$("signIn").addEventListener("click", async (event) => {
+  event.preventDefault();
+
+  const button = $("signIn");
+  button.disabled = true;
+  note("loginMsg", "Connecting to Supabase...");
+
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: $("email").value.trim(),
+      password: $("password").value
+    });
+
+    if (error) {
+      note("loginMsg", "Login failed: " + error.message);
+      return;
+    }
+
+    $("login").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+
+    await refresh();
+    await loadSettings();
+
+  } catch (err) {
+    note("loginMsg", "Error: " + err.message);
+  } finally {
+    button.disabled = false;
+  }
+});
 $("signOut").onclick=async()=>{await sb.auth.signOut();check()};
 $("reset").onclick=()=>{$("productForm").reset();$("productId").value=""};
 $("productForm").onsubmit=async e=>{e.preventDefault();let id=$("productId").value;let slug=$("slug").value.trim()||$("name").value.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");let payload={name:$("name").value.trim(),slug,description:$("description").value,regular_price:Number($("regularPrice").value),discount_price:$("discountPrice").value?Number($("discountPrice").value):null,published:$("published").checked,available:$("available").checked,customisable:true};if($("categoryId").value.trim())payload.category_id=$("categoryId").value.trim();let {data,error}=id?await sb.from("products").update(payload).eq("id",id).select().single():await sb.from("products").insert(payload).select().single();if(error){note("msg",error.message);return}const file=$("image").files[0];if(file&&data){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");const path=Date.now()+"-"+safe;const up=await sb.storage.from("product-images").upload(path,file,{upsert:false});if(up.error){note("msg","Product saved, but image upload failed: "+up.error.message)}else{const pub=sb.storage.from("product-images").getPublicUrl(path).data.publicUrl;const im=await sb.from("product_images").insert({product_id:data.id,image_url:pub,alt_text:data.name,sort_order:0});if(im.error)note("msg","Product saved, but image record failed: "+im.error.message);else note("msg","Product and image saved.")}}else note("msg","Product saved.");$("productForm").reset();$("productId").value="";refresh()};
