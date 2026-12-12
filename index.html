@@ -35,25 +35,10 @@
 }
 
 /* ADD THE NEW CSS HERE */
-.collection::after{
-  content:"↗";
-  position:absolute;
-  right:22px;
-  bottom:22px;
-  font-size:18px;
-  z-index:2;
-  pointer-events:none;
-}
-
-.collection > div:last-child{
-  padding-right:28px;
-}
-
-@media(max-width:650px){
-  .collection::after{
-    right:17px;
-    bottom:17px;
-  }
+.collection::after,
+.collection span:last-child::after{
+  content:none !important;
+  display:none !important;
 }
 </style>
 </style>
